@@ -1,0 +1,6 @@
+body{background:#eceff1}
+.main{margin:80px 15px 15px 15px}
+.navbar{font-weight:bolder;}
+.navbar-top-bar{z-index:9999;width:100%;height:2px}
+.navbar-brand,span{color:#0097a7}
+.card{margin: 15px 0;}

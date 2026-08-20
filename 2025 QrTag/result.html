@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>{{.Title}}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Noto+Serif:ital,wght@0,400;0,700;1,400&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #faf9f7;
+            --bg-elevated: #ffffff;
+            --bg-card: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #6b6b6b;
+            --text-tertiary: #9a9a9a;
+            --border: #e8e6e3;
+            --border-light: #f0eeeb;
+            --accent: #c75a3a;
+            --accent-hover: #b04d30;
+            --accent-bg: #fdf3f0;
+            --accent-subtle: rgba(199, 90, 58, 0.06);
+            --shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.08);
+            --radius: 16px;
+            --radius-sm: 10px;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0f0f0f;
+                --bg-elevated: #1a1a1a;
+                --bg-card: #1a1a1a;
+                --text-primary: #e8e6e3;
+                --text-secondary: #a0a0a0;
+                --text-tertiary: #6b6b6b;
+                --border: #2a2a2a;
+                --border-light: #222222;
+                --accent: #d47050;
+                --accent-hover: #e08060;
+                --accent-bg: #2a1a14;
+                --accent-subtle: rgba(212, 112, 80, 0.08);
+                --shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+                --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.4);
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Noto Serif SC', 'Noto Serif', 'Songti SC', 'STSong', serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.85;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        /* Header Section */
+        .page-header {
+            background: var(--bg-elevated);
+            border-bottom: 1px solid var(--border-light);
+            padding: 32px 24px 28px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 300px;
+            height: 300px;
+            background: var(--accent-subtle);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'Noto Serif SC', serif;
+            font-size: 0.8rem;
+            color: var(--text-tertiary);
+            text-decoration: none;
+            margin-bottom: 20px;
+            transition: color 0.2s ease;
+            position: relative;
+            z-index: 1;
+        }
+
+        .back-btn:hover {
+            color: var(--accent);
+        }
+
+        .back-btn svg {
+            width: 16px;
+            height: 16px;
+            stroke: currentColor;
+            stroke-width: 2;
+            fill: none;
+        }
+
+        .code-display {
+            position: relative;
+            z-index: 1;
+        }
+
+        .code-label {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 0.7rem;
+            color: var(--text-tertiary);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .code-value {
+            font-family: 'Libre Baskerville', 'Noto Serif', serif;
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: var(--accent);
+            letter-spacing: 0.12em;
+            line-height: 1.2;
+        }
+
+        /* Meta Info Bar */
+        .meta-bar {
+            display: flex;
+            gap: 24px;
+            padding: 16px 24px;
+            background: var(--bg-elevated);
+            border-bottom: 1px solid var(--border-light);
+            position: relative;
+            z-index: 1;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .meta-label {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 0.65rem;
+            color: var(--text-tertiary);
+            letter-spacing: 0.08em;
+        }
+
+        .meta-value {
+            font-family: 'Libre Baskerville', 'Noto Serif', serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        /* Content Area */
+        .content-area {
+            padding: 24px;
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        /* Article Card */
+        .article-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-light);
+            overflow: hidden;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            transition: box-shadow 0.3s ease, transform 0.3s ease;
+        }
+
+        .article-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-1px);
+        }
+
+        .article-image {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+            display: block;
+            background: var(--bg);
+        }
+
+        .article-body {
+            padding: 24px;
+        }
+
+        .article-body h2 {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .article-body h3 {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        .article-body p {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+            text-align: justify;
+            text-indent: 2em;
+        }
+
+        .article-body p:first-of-type::first-letter {
+            font-family: 'Libre Baskerville', 'Noto Serif', serif;
+            font-size: 2.4em;
+            float: left;
+            line-height: 0.9;
+            padding-right: 6px;
+            padding-top: 4px;
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .article-body img {
+            width: 100%;
+            border-radius: var(--radius-sm);
+            margin: 16px 0;
+            display: block;
+        }
+
+        .article-body blockquote {
+            margin: 20px 0;
+            padding: 16px 20px;
+            border-left: 3px solid var(--accent);
+            background: var(--accent-subtle);
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            font-family: 'Libre Baskerville', 'Noto Serif', serif;
+            font-style: italic;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .article-body ul,
+        .article-body ol {
+            margin: 14px 0;
+            padding-left: 1.8em;
+            color: var(--text-secondary);
+        }
+
+        .article-body li {
+            margin-bottom: 6px;
+            font-size: 0.95rem;
+        }
+
+        .article-body strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .article-body em {
+            font-family: 'Libre Baskerville', 'Noto Serif', serif;
+            font-style: italic;
+        }
+
+        .article-body a {
+            color: var(--accent);
+            text-decoration: none;
+            border-bottom: 1px solid var(--accent);
+            transition: opacity 0.2s ease;
+        }
+
+        .article-body a:hover {
+            opacity: 0.7;
+        }
+
+        .article-body hr {
+            border: none;
+            height: 1px;
+            background: var(--border);
+            margin: 24px 0;
+        }
+
+        /* Inline image with text wrap */
+        .float-left {
+            float: left;
+            margin: 4px 16px 8px 0;
+            max-width: 45%;
+            border-radius: var(--radius-sm);
+        }
+
+        .float-right {
+            float: right;
+            margin: 4px 0 8px 16px;
+            max-width: 45%;
+            border-radius: var(--radius-sm);
+        }
+
+        .clearfix::after {
+            content: '';
+            display: table;
+            clear: both;
+        }
+
+        /* Footer */
+        .page-footer {
+            text-align: center;
+            padding: 32px 24px 48px;
+            color: var(--text-tertiary);
+            font-family: 'Libre Baskerville', 'Noto Serif', serif;
+            font-size: 0.75rem;
+            letter-spacing: 0.08em;
+        }
+
+        .page-footer .divider {
+            width: 32px;
+            height: 1px;
+            background: var(--border);
+            margin: 0 auto 12px;
+        }
+
+        /* Scroll reveal animation */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .article-card {
+            animation: fadeUp 0.5s ease forwards;
+        }
+
+        .article-card:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+
+        .article-card:nth-child(3) {
+            animation-delay: 0.2s;
+        }
+
+        .article-card:nth-child(4) {
+            animation-delay: 0.3s;
+        }
+
+        /* Responsive */
+        @media (min-width: 768px) {
+            .page-header {
+                padding: 40px 40px 32px;
+            }
+
+            .meta-bar {
+                padding: 16px 40px;
+            }
+
+            .content-area {
+                padding: 32px 40px;
+            }
+
+            .code-value {
+                font-size: 3.2rem;
+            }
+
+            .article-body {
+                padding: 32px;
+            }
+        }
+
+        /* Print styles */
+        @media print {
+
+            .page-header::before,
+            .back-btn {
+                display: none;
+            }
+
+            body {
+                background: #fff;
+                color: #000;
+            }
+        }
+    </style>
+    <base target="_blank">
+</head>
+
+<body>
+    <header class="page-header">
+        <a href="/" class="back-btn">
+            <svg viewBox="0 0 24 24">
+                <path d="M19 12H5M12 19l-7-7 7-7" />
+            </svg>
+            返回
+        </a>
+        <div class="code-display">
+            <div class="code-label">编号</div>
+            <div class="code-value">{{.Code}}</div>
+        </div>
+    </header>
+
+    <div class="meta-bar">
+        <div class="meta-item">
+            <span class="meta-label">查看次数</span>
+            <span class="meta-value">{{.ViewCount}} 次</span>
+        </div>
+        <div class="meta-item">
+            <span class="meta-label">最后编辑</span>
+            <span class="meta-value">{{.LastEdit}}</span>
+        </div>
+    </div>
+
+    <main class="content-area">
+        <!-- Example content structure - replace with {{.Content}} in production -->
+        <article class="article-card">
+            <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80" alt=""
+                class="article-image" loading="lazy">
+            <div class="article-body">
+                <h2>关于此编号的信息</h2>
+                <p>这里展示的是与编号相关的详细内容。系统会自动根据扫描或输入的六位数字，从数据库中检索对应的信息并呈现给用户。</p>
+                <p>图文混排的内容可以包含丰富的格式，包括段落、列表、引用和图片等。所有的样式都经过精心设计，以确保在平板和手机等移动设备上获得最佳的阅读体验。</p>
+                <blockquote>
+                    引用块可以用来突出显示重要的信息或提示，采用斜体字体和左侧强调色边框，与 Claude 的设计风格保持一致。
+                </blockquote>
+                <h3>更多详情</h3>
+                <p>在管理模式和扫描模式下，后端可以返回不同的内容或提供不同的操作权限。导航栏的切换仅影响前端提交时的行为，不会改变当前页面的显示。</p>
+            </div>
+        </article>
+
+        <article class="article-card">
+            <div class="article-body clearfix">
+                <h2>图文混排示例</h2>
+                <img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=400&q=80" alt=""
+                    class="float-left" loading="lazy">
+                <p>图片可以左浮动或右浮动，文字会自动环绕在图片周围。这种布局方式非常适合展示与文字内容紧密相关的配图，使得阅读体验更加流畅自然。</p>
+                <p>所有的字体选择都经过精心考量：中文使用思源宋体（Noto Serif SC），英文使用 Libre Baskerville，这是一种带有古典气质但比 Times New Roman 更有变化的衬线字体。
+                </p>
+                <p>页面会自动跟随系统的明暗模式设置，无论是在明亮的白天还是昏暗的夜晚，都能提供舒适的阅读体验。</p>
+            </div>
+        </article>
+
+        <article class="article-card">
+            <div class="article-body">
+                <h2>列表与格式化</h2>
+                <p>内容区域支持多种排版元素，确保信息的层次清晰：</p>
+                <ul>
+                    <li>无序列表项，用于列举并列的信息</li>
+                    <li>支持<strong>粗体</strong>和<em>斜体</em>强调</li>
+                    <li>超链接样式统一，带有微妙的下划线</li>
+                </ul>
+                <hr>
+                <p>所有的卡片都带有轻微的阴影和圆角，悬停时会有微妙的抬升效果。这种设计在移动端通过触摸反馈同样能感受到精致的交互体验。</p>
+            </div>
+        </article>
+    </main>
+
+    <footer class="page-footer">
+        <div class="divider"></div>
+        <p>End of Document</p>
+    </footer>
+</body>
+
+</html>

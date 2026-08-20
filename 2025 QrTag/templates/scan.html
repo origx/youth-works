@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>扫码识别</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Noto+Serif:ital,wght@0,400;0,700;1,400&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <style>
+        :root {
+            --bg: #faf9f7;
+            --bg-elevated: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #6b6b6b;
+            --text-tertiary: #9a9a9a;
+            --border: #e8e6e3;
+            --border-light: #f0eeeb;
+            --accent: #c75a3a;
+            --accent-hover: #b04d30;
+            --accent-bg: #fdf3f0;
+            --scan-frame: #c75a3a;
+            --scan-glow: rgba(199, 90, 58, 0.15);
+            --nav-bg: rgba(250, 249, 247, 0.92);
+            --nav-active: #1a1a1a;
+            --nav-inactive: #9a9a9a;
+            --shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.08);
+            --error: #c0392b;
+            --error-bg: #fdf0ef;
+            --success: #27ae60;
+            --success-bg: #f0f9f4;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0f0f0f;
+                --bg-elevated: #1a1a1a;
+                --text-primary: #e8e6e3;
+                --text-secondary: #a0a0a0;
+                --text-tertiary: #6b6b6b;
+                --border: #2a2a2a;
+                --border-light: #222222;
+                --accent: #d47050;
+                --accent-hover: #e08060;
+                --accent-bg: #2a1a14;
+                --scan-frame: #d47050;
+                --scan-glow: rgba(212, 112, 80, 0.2);
+                --nav-bg: rgba(15, 15, 15, 0.92);
+                --nav-active: #e8e6e3;
+                --nav-inactive: #6b6b6b;
+                --shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+                --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.4);
+                --error: #e74c3c;
+                --error-bg: #2a1515;
+                --success: #2ecc71;
+                --success-bg: #152a1e;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Noto Serif SC', 'Noto Serif', 'Songti SC', 'STSong', serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        /* Header */
+        .header {
+            padding: 20px 24px 8px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-family: 'Noto Serif SC', 'Noto Serif', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: var(--text-primary);
+        }
+
+        .header .subtitle {
+            font-family: 'Libre Baskerville', 'Noto Serif', serif;
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+            margin-top: 4px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        /* Scan Area */
+        .scan-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 24px;
+            position: relative;
+        }
+
+        .scan-frame-wrapper {
+            position: relative;
+            width: min(280px, 70vw);
+            height: min(280px, 70vw);
+            margin-bottom: 32px;
+        }
+
+        .scan-frame {
+            width: 100%;
+            height: 100%;
+            border: 2px solid var(--scan-frame);
+            border-radius: 20px;
+            position: relative;
+            background: var(--bg-elevated);
+            box-shadow:
+                0 0 0 4px var(--scan-glow),
+                var(--shadow-lg);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Corner decorations */
+        .scan-frame::before,
+        .scan-frame::after {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            border-color: var(--scan-frame);
+            border-style: solid;
+            z-index: 10;
+        }
+
+        .scan-frame::before {
+            top: -2px;
+            left: -2px;
+            border-width: 3px 0 0 3px;
+            border-radius: 16px 0 0 0;
+        }
+
+        .scan-frame::after {
+            bottom: -2px;
+            right: -2px;
+            border-width: 0 3px 3px 0;
+            border-radius: 0 0 16px 0;
+        }
+
+        .corner-tl,
+        .corner-br {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            border-color: var(--scan-frame);
+            border-style: solid;
+            z-index: 10;
+        }
+
+        .corner-tl {
+            top: -2px;
+            right: -2px;
+            border-width: 3px 3px 0 0;
+            border-radius: 0 16px 0 0;
+        }
+
+        .corner-br {
+            bottom: -2px;
+            left: -2px;
+            border-width: 0 0 3px 3px;
+            border-radius: 0 0 0 16px;
+        }
+
+        /* Scan line animation */
+        .scan-line {
+            position: absolute;
+            width: 80%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--scan-frame), transparent);
+            top: 20%;
+            left: 10%;
+            animation: scanMove 2.5s ease-in-out infinite;
+            opacity: 0.7;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        @keyframes scanMove {
+
+            0%,
+            100% {
+                top: 15%;
+                opacity: 0.4;
+            }
+
+            50% {
+                top: 85%;
+                opacity: 1;
+            }
+        }
+
+        /* Camera video container */
+        #reader {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        #reader video {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover;
+            border-radius: 18px;
+        }
+
+        /* Hide html5-qrcode default elements */
+        #reader__dashboard_section_csr span,
+        #reader__dashboard_section_swaplink,
+        #reader__filescan_input,
+        #reader__dashboard_section {
+            display: none !important;
+        }
+
+        #reader__scan_region {
+            background: transparent !important;
+        }
+
+        #reader__scan_region img {
+            display: none !important;
+        }
+
+        /* Placeholder when camera off */
+        .scan-placeholder {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+            transition: opacity 0.3s ease;
+        }
+
+        .scan-placeholder.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .scan-icon {
+            width: 64px;
+            height: 64px;
+            opacity: 0.3;
+            margin-bottom: 12px;
+        }
+
+        .scan-icon svg {
+            width: 100%;
+            height: 100%;
+            fill: none;
+            stroke: var(--text-secondary);
+            stroke-width: 1.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .scan-placeholder-text {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 0.85rem;
+            color: var(--text-tertiary);
+            letter-spacing: 0.05em;
+        }
+
+        /* Camera toggle button */
+        .camera-toggle {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            font-family: 'Noto Serif SC', serif;
+            font-size: 0.75rem;
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            letter-spacing: 0.05em;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .camera-toggle:hover {
+            background: rgba(0, 0, 0, 0.65);
+        }
+
+        .camera-toggle:active {
+            transform: translateX(-50%) scale(0.95);
+        }
+
+        .camera-toggle svg {
+            width: 14px;
+            height: 14px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+        }
+
+        .camera-toggle.off {
+            background: var(--accent);
+        }
+
+        .camera-toggle.off:hover {
+            background: var(--accent-hover);
+        }
+
+        /* Scan hint */
+        .scan-hint {
+            text-align: center;
+            margin-bottom: 24px;
+            width: 100%;
+            max-width: 320px;
+        }
+
+        .scan-hint p {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        .code-preview {
+            font-family: 'Libre Baskerville', 'Noto Serif', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent);
+            letter-spacing: 0.15em;
+            margin-top: 12px;
+            min-height: 2.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .code-preview.empty {
+            color: var(--text-tertiary);
+            font-weight: 400;
+            font-size: 0.85rem;
+            letter-spacing: 0.05em;
+        }
+
+        .code-preview.success {
+            color: var(--success);
+        }
+
+        .code-preview.error {
+            color: var(--error);
+        }
+
+        /* Manual input fallback */
+        .manual-input {
+            width: 100%;
+            max-width: 320px;
+            margin-bottom: 16px;
+        }
+
+        .manual-input label {
+            display: block;
+            font-family: 'Noto Serif SC', serif;
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+            margin-bottom: 8px;
+            letter-spacing: 0.05em;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .input-group input {
+            flex: 1;
+            font-family: 'Libre Baskerville', 'Noto Serif', serif;
+            font-size: 1.1rem;
+            padding: 12px 16px;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            text-align: center;
+            letter-spacing: 0.2em;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .input-group input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--scan-glow);
+        }
+
+        .input-group input::placeholder {
+            color: var(--text-tertiary);
+            letter-spacing: 0.05em;
+            font-family: 'Noto Serif SC', serif;
+            font-size: 0.9rem;
+        }
+
+        .input-group input.error {
+            border-color: var(--error);
+            box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.15);
+        }
+
+        .btn-submit {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 0.85rem;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 12px;
+            background: var(--accent);
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            letter-spacing: 0.05em;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-submit:active {
+            transform: scale(0.96);
+            background: var(--accent-hover);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* File upload fallback */
+        .file-upload-area {
+            width: 100%;
+            max-width: 320px;
+            margin-top: 12px;
+            padding: 16px;
+            border: 1.5px dashed var(--border);
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .file-upload-area:hover {
+            border-color: var(--accent);
+            background: var(--accent-bg);
+        }
+
+        .file-upload-area input {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .file-upload-area svg {
+            width: 24px;
+            height: 24px;
+            stroke: var(--text-tertiary);
+            fill: none;
+            stroke-width: 1.5;
+            margin-bottom: 6px;
+        }
+
+        .file-upload-area p {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 0.8rem;
+            color: var(--text-tertiary);
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: sticky;
+            bottom: 0;
+            background: var(--nav-bg);
+            backdrop-filter: blur(20px) saturate(1.8);
+            -webkit-backdrop-filter: blur(20px) saturate(1.8);
+            border-top: 1px solid var(--border-light);
+            padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            z-index: 100;
+        }
+
+        .nav-item {
+            flex: 1;
+            max-width: 160px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 8px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            border: none;
+            background: transparent;
+            color: inherit;
+            -webkit-appearance: none;
+        }
+
+        .nav-item:active {
+            transform: scale(0.95);
+        }
+
+        .nav-item.active {
+            background: var(--accent-bg);
+        }
+
+        .nav-item.active .nav-icon {
+            color: var(--accent);
+        }
+
+        .nav-item.active .nav-label {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .nav-icon {
+            width: 22px;
+            height: 22px;
+            color: var(--nav-inactive);
+            transition: color 0.25s ease;
+        }
+
+        .nav-icon svg {
+            width: 100%;
+            height: 100%;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .nav-label {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 0.7rem;
+            color: var(--nav-inactive);
+            letter-spacing: 0.05em;
+            transition: color 0.25s ease, font-weight 0.25s ease;
+        }
+
+        /* Mode indicator */
+        .mode-badge {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            font-family: 'Noto Serif SC', serif;
+            font-size: 0.65rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: var(--accent-bg);
+            color: var(--accent);
+            border: 1px solid var(--border);
+            letter-spacing: 0.08em;
+            z-index: 50;
+            transition: all 0.3s ease;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            padding: 16px 28px;
+            border-radius: 16px;
+            font-family: 'Noto Serif SC', serif;
+            font-size: 0.9rem;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            z-index: 200;
+            text-align: center;
+            min-width: 180px;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .toast.success {
+            border-color: var(--success);
+            background: var(--success-bg);
+        }
+
+        .toast.error {
+            border-color: var(--error);
+            background: var(--error-bg);
+        }
+
+        /* Status indicator */
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-tertiary);
+            display: inline-block;
+            margin-right: 6px;
+            transition: background 0.3s ease;
+        }
+
+        .status-dot.active {
+            background: var(--success);
+            box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.2);
+        }
+
+        .status-dot.error {
+            background: var(--error);
+            box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.2);
+        }
+
+        /* Responsive */
+        @media (min-width: 768px) {
+            .scan-frame-wrapper {
+                width: 320px;
+                height: 320px;
+            }
+
+            .header h1 {
+                font-size: 1.8rem;
+            }
+        }
+
+        /* Loading spinner */
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            display: none;
+            vertical-align: middle;
+            margin-right: 6px;
+        }
+
+        .btn-submit.loading .spinner {
+            display: inline-block;
+        }
+
+        .btn-submit.loading .btn-text {
+            display: none;
+        }
+
+        /* Shake animation for error */
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            20% {
+                transform: translateX(-6px);
+            }
+
+            40% {
+                transform: translateX(6px);
+            }
+
+            60% {
+                transform: translateX(-4px);
+            }
+
+            80% {
+                transform: translateX(4px);
+            }
+        }
+
+        .shake {
+            animation: shake 0.4s ease;
+        }
+    </style>
+    <base target="_blank">
+</head>
+
+<body>
+    <div class="mode-badge" id="modeBadge">扫描模式</div>
+
+    <div class="header">
+        <h1>扫码识别</h1>
+        <div class="subtitle">QR Code Scanner</div>
+    </div>
+
+    <div class="scan-container">
+        <div class="scan-frame-wrapper">
+            <div class="scan-frame" id="scanFrame">
+                <div class="corner-tl"></div>
+                <div class="corner-br"></div>
+                <div class="scan-line"></div>
+
+                <!-- Camera reader -->
+                <div id="reader"></div>
+
+                <!-- Placeholder when camera is off -->
+                <div class="scan-placeholder" id="scanPlaceholder">
+                    <div class="scan-icon">
+                        <svg viewBox="0 0 24 24">
+                            <rect x="3" y="3" width="7" height="7" rx="1" />
+                            <rect x="14" y="3" width="7" height="7" rx="1" />
+                            <rect x="3" y="14" width="7" height="7" rx="1" />
+                            <line x1="17" y1="14" x2="17" y2="14" />
+                            <line x1="14" y1="17" x2="21" y2="17" />
+                            <line x1="17" y1="14" x2="17" y2="21" />
+                            <line x1="14" y1="21" x2="21" y2="21" />
+                        </svg>
+                    </div>
+                    <p class="scan-placeholder-text">点击开启相机</p>
+                </div>
+
+                <!-- Camera toggle button -->
+                <button class="camera-toggle off" id="cameraToggle" onclick="toggleCamera()">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                        <circle cx="12" cy="13" r="4" />
+                    </svg>
+                    <span id="cameraToggleText">开启相机</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="scan-hint">
+            <p><span class="status-dot" id="statusDot"></span><span id="statusText">将二维码置于框内自动识别</span></p>
+            <div class="code-preview empty" id="codePreview">等待扫描…</div>
+        </div>
+
+        <div class="manual-input">
+            <label>或手动输入六位编号</label>
+            <div class="input-group">
+                <input type="text" id="manualCode" maxlength="6" placeholder="输入编号" inputmode="numeric" pattern="[0-9]*"
+                    autocomplete="off">
+                <button class="btn-submit" id="submitBtn" onclick="handleSubmit()">
+                    <span class="spinner"></span>
+                    <span class="btn-text">确认</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- File upload fallback for desktop or camera denied -->
+        <div class="file-upload-area" id="fileUploadArea">
+            <input type="file" accept="image/*" id="fileInput" onchange="handleFileUpload(event)">
+            <svg viewBox="0 0 24 24">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <p>上传二维码图片</p>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <button class="nav-item active" id="navScan" onclick="switchMode('scan')">
+            <span class="nav-icon">
+                <svg viewBox="0 0 24 24">
+                    <rect x="3" y="3" width="7" height="7" rx="1" />
+                    <rect x="14" y="3" width="7" height="7" rx="1" />
+                    <rect x="3" y="14" width="7" height="7" rx="1" />
+                    <line x1="17" y1="14" x2="17" y2="14" />
+                    <line x1="14" y1="17" x2="21" y2="17" />
+                    <line x1="17" y1="14" x2="17" y2="21" />
+                    <line x1="14" y1="21" x2="21" y2="21" />
+                </svg>
+            </span>
+            <span class="nav-label">扫描模式</span>
+        </button>
+        <button class="nav-item" id="navManage" onclick="switchMode('manage')">
+            <span class="nav-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="16" y1="13" x2="8" y2="13" />
+                    <line x1="16" y1="17" x2="8" y2="17" />
+                    <line x1="10" y1="9" x2="8" y2="9" />
+                </svg>
+            </span>
+            <span class="nav-label">管理模式</span>
+        </button>
+    </nav>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ============================================
+        // State
+        // ============================================
+        let currentMode = 'scan';
+        let scannedCode = '';
+        let html5QrCode = null;
+        let isCameraRunning = false;
+        let lastScanTime = 0;
+        const SCAN_COOLDOWN = 2000; // 2 seconds cooldown between scans
+
+        // ============================================
+        // Mode Switching
+        // ============================================
+        function switchMode(mode) {
+            currentMode = mode;
+            const navScan = document.getElementById('navScan');
+            const navManage = document.getElementById('navManage');
+            const badge = document.getElementById('modeBadge');
+
+            if (mode === 'scan') {
+                navScan.classList.add('active');
+                navManage.classList.remove('active');
+                badge.textContent = '扫描模式';
+            } else {
+                navManage.classList.add('active');
+                navScan.classList.remove('active');
+                badge.textContent = '管理模式';
+            }
+
+            badge.style.transform = 'scale(1.1)';
+            setTimeout(() => badge.style.transform = 'scale(1)', 200);
+        }
+
+        // ============================================
+        // Toast Notifications
+        // ============================================
+        function showToast(message, type = '') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast ' + type;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        // ============================================
+        // Code Preview Update
+        // ============================================
+        function updateCodePreview(code, status = '') {
+            const preview = document.getElementById('codePreview');
+            preview.className = 'code-preview';
+
+            if (code && code.length === 5) {
+                preview.textContent = code;
+                if (status === 'success') preview.classList.add('success');
+                if (status === 'error') preview.classList.add('error');
+            } else if (code) {
+                preview.textContent = code;
+                preview.classList.add('error');
+            } else {
+                preview.textContent = '等待扫描…';
+                preview.classList.add('empty');
+            }
+        }
+
+        // ============================================
+        // Status Update
+        // ============================================
+        function updateStatus(text, type = '') {
+            const statusText = document.getElementById('statusText');
+            const statusDot = document.getElementById('statusDot');
+            statusText.textContent = text;
+            statusDot.className = 'status-dot';
+            if (type) statusDot.classList.add(type);
+        }
+
+        // ============================================
+        // Camera Toggle
+        // ============================================
+        async function toggleCamera() {
+            const toggleBtn = document.getElementById('cameraToggle');
+            const toggleText = document.getElementById('cameraToggleText');
+            const placeholder = document.getElementById('scanPlaceholder');
+
+            if (isCameraRunning) {
+                // Stop camera
+                await stopCamera();
+                toggleBtn.classList.add('off');
+                toggleText.textContent = '开启相机';
+                placeholder.classList.remove('hidden');
+                updateStatus('将二维码置于框内自动识别');
+            } else {
+                // Start camera
+                toggleBtn.classList.remove('off');
+                toggleText.textContent = '关闭相机';
+                placeholder.classList.add('hidden');
+                await startCamera();
+            }
+        }
+
+        async function startCamera() {
+            if (!html5QrCode) {
+                html5QrCode = new Html5Qrcode('reader');
+            }
+
+            try {
+                updateStatus('正在启动相机…', 'active');
+
+                const devices = await Html5Qrcode.getCameras();
+                if (devices && devices.length > 0) {
+                    // Prefer back camera
+                    const backCamera = devices.find(d => d.label.toLowerCase().includes('back') || d.label.toLowerCase().includes('environment'));
+                    const cameraId = backCamera ? backCamera.id : devices[0].id;
+
+                    await html5QrCode.start(
+                        cameraId,
+                        {
+                            fps: 10,
+                            qrbox: { width: 200, height: 200 },
+                            aspectRatio: 1.0
+                        },
+                        onScanSuccess,
+                        onScanFailure
+                    );
+
+                    isCameraRunning = true;
+                    updateStatus('相机已启动，请对准二维码', 'active');
+                } else {
+                    showToast('未检测到摄像头', 'error');
+                    updateStatus('未检测到摄像头，请使用上传功能');
+                    resetCameraUI();
+                }
+            } catch (err) {
+                console.error('Camera error:', err);
+                showToast('无法启动相机: ' + (err.message || '权限被拒绝'), 'error');
+                updateStatus('相机启动失败，请使用上传功能', 'error');
+                resetCameraUI();
+            }
+        }
+
+        async function stopCamera() {
+            if (html5QrCode && isCameraRunning) {
+                try {
+                    await html5QrCode.stop();
+                } catch (e) {
+                    console.error('Stop error:', e);
+                }
+                isCameraRunning = false;
+            }
+        }
+
+        function resetCameraUI() {
+            const toggleBtn = document.getElementById('cameraToggle');
+            const toggleText = document.getElementById('cameraToggleText');
+            const placeholder = document.getElementById('scanPlaceholder');
+            toggleBtn.classList.add('off');
+            toggleText.textContent = '开启相机';
+            placeholder.classList.remove('hidden');
+        }
+
+        // ============================================
+        // Scan Callbacks
+        // ============================================
+        function onScanSuccess(decodedText, decodedResult) {
+            const now = Date.now();
+            if (now - lastScanTime < SCAN_COOLDOWN) return;
+            lastScanTime = now;
+
+            console.log('QR decoded:', decodedText);
+
+            // Extract 6-digit code from decoded text
+            const extractedCode = extractSixDigitCode(decodedText);
+
+            if (extractedCode) {
+                scannedCode = extractedCode;
+                document.getElementById('manualCode').value = extractedCode;
+                updateCodePreview(extractedCode, 'success');
+                updateStatus('识别成功: ' + extractedCode, 'active');
+                showToast('识别成功: ' + extractedCode, 'success');
+
+                // Auto-submit after a short delay
+                setTimeout(() => handleSubmit(), 800);
+            } else {
+                updateCodePreview(decodedText.substring(0, 20), 'error');
+                updateStatus('二维码内容不符合要求 (需5位数字)', 'error');
+                showToast('二维码内容无效: 需要5位数字', 'error');
+            }
+        }
+
+        function onScanFailure(error) {
+            // This fires frequently when no QR is in view - ignore silently
+            // console.warn('Scan failure:', error);
+        }
+
+        // ============================================
+        // Extract 6-digit code from any text
+        // ============================================
+        function extractSixDigitCode(text) {
+            // Remove non-digit characters and check for exactly 6 consecutive digits
+            const digitsOnly = text.replace(/\D/g, '');
+
+            // If the entire text is exactly 6 digits
+            if (/^\d{5}$/.test(text.trim())) {
+                return text.trim();
+            }
+
+            // If after removing non-digits we get exactly 6 digits
+            if (/^\d{5}$/.test(digitsOnly)) {
+                return digitsOnly;
+            }
+
+            // Try to find 6 consecutive digits in the text
+            const match = text.match(/\b\d{5}\b/);
+            if (match) {
+                return match[0];
+            }
+
+            return null;
+        }
+
+        // ============================================
+        // File Upload Handler (fallback)
+        // ============================================
+        async function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (!html5QrCode) {
+                html5QrCode = new Html5Qrcode('reader');
+            }
+
+            try {
+                updateStatus('正在解析图片…', 'active');
+
+                const decodedText = await html5QrCode.scanFile(file, false);
+                console.log('File QR decoded:', decodedText);
+
+                const extractedCode = extractSixDigitCode(decodedText);
+
+                if (extractedCode) {
+                    scannedCode = extractedCode;
+                    document.getElementById('manualCode').value = extractedCode;
+                    updateCodePreview(extractedCode, 'success');
+                    updateStatus('图片识别成功: ' + extractedCode, 'active');
+                    showToast('图片识别成功: ' + extractedCode, 'success');
+                    setTimeout(() => handleSubmit(), 800);
+                } else {
+                    updateCodePreview('无效内容', 'error');
+                    updateStatus('图片中的二维码不符合要求', 'error');
+                    showToast('图片二维码无效: 需要5位数字', 'error');
+                }
+            } catch (err) {
+                console.error('File scan error:', err);
+                updateStatus('无法识别图片中的二维码', 'error');
+                showToast('图片解析失败: ' + (err.message || '未找到二维码'), 'error');
+            }
+
+            // Reset file input
+            event.target.value = '';
+        }
+
+        // ============================================
+        // Manual Input Handler
+        // ============================================
+        document.getElementById('manualCode').addEventListener('input', function (e) {
+            let val = e.target.value.replace(/\D/g, '').slice(0, 6);
+            e.target.value = val;
+            scannedCode = val;
+
+            // Remove error state on input
+            e.target.classList.remove('error');
+
+            if (val.length === 5) {
+                updateCodePreview(val, 'success');
+                updateStatus('已输入: ' + val, 'active');
+                setTimeout(() => handleSubmit(), 400);
+            } else {
+                updateCodePreview(val);
+                updateStatus('将二维码置于框内自动识别');
+            }
+        });
+
+        // ============================================
+        // Submit Handler
+        // ============================================
+        function handleSubmit() {
+            const code = document.getElementById('manualCode').value;
+            const input = document.getElementById('manualCode');
+
+            if (!code || code.length !== 5) {
+                input.classList.add('error');
+                input.parentElement.classList.add('shake');
+                setTimeout(() => input.parentElement.classList.remove('shake'), 400);
+                showToast('请输入五位数字编号', 'error');
+                updateStatus('请输入五位数字编号', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('submitBtn');
+            btn.classList.add('loading');
+            btn.disabled = true;
+
+            // Stop camera before submitting to free resources
+            if (isCameraRunning) {
+                stopCamera().then(() => {
+                    resetCameraUI();
+                });
+            }
+
+            // Simulate network request then submit
+            setTimeout(() => {
+                btn.classList.remove('loading');
+                btn.disabled = false;
+
+                // Send to backend based on mode
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = currentMode === 'scan' ? '/scan' : '/manage';
+
+                const inputCode = document.createElement('input');
+                inputCode.type = 'hidden';
+                inputCode.name = 'code';
+                inputCode.value = code;
+
+                const modeInput = document.createElement('input');
+                modeInput.type = 'hidden';
+                modeInput.name = 'mode';
+                modeInput.value = currentMode;
+
+                form.appendChild(inputCode);
+                form.appendChild(modeInput);
+                document.body.appendChild(form);
+                form.submit();
+            }, 600);
+        }
+
+        // ============================================
+        // Cleanup on page unload
+        // ============================================
+        window.addEventListener('beforeunload', async () => {
+            if (isCameraRunning) {
+                await stopCamera();
+            }
+        });
+
+        // ============================================
+        // Handle visibility change (pause camera when tab hidden)
+        // ============================================
+        document.addEventListener('visibilitychange', async () => {
+            if (document.hidden && isCameraRunning) {
+                await stopCamera();
+                resetCameraUI();
+                updateStatus('页面隐藏，相机已暂停');
+            }
+        });
+    </script>
+</body>
+
+</html>

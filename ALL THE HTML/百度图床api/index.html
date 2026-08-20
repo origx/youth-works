@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,minimum-scale=1.0,maximum-scale=1.0,user-scalable=no">
+  <link rel="shortcut icon" href="https://sm.bdimg.com/static/wiseindex/img/favicon64.ico" type="image/x-icon">
+  <link href="css/style.css" rel="stylesheet">
+  <title>图片上传</title>
+</head>
+<body style="background-image:url('http://imgsrc.baidu.com/super/pic/item/18d8bc3eb13533fa45b0779bbfd3fd1f41345b05.jpg')">
+  <div id="load-bar" class="material-load-bar">
+    <div class="material-bar"></div>
+    <div class="material-bar"></div>
+    <div class="material-bar"></div>
+  </div>
+  <div class="navbar">
+    <div class="navbar-in">
+      <p class="navbar-in-text"><img style="width: 25px;float:left" src="https://www.baidu.com/favicon.ico"> <a href="index.html" style="padding-top: 10px; padding-left:20px ; "> 百度图床 </a></p>
+    </div>
+  </div>
+
+  <main>
+    <div class="primary-alert"><p><strong>🔔 百度图片上传Api更新完成【2021/01/02】</strong></p></div>
+<div class="box">
+
+    <div class="animsition">
+    <form enctype="multipart/form-data"
+      action="https://sp0.baidu.com/6_R1fD_bAAd3otqbppnN2DJv/Pic/upload?pid=super&app=skin&logid=2915142959"
+      method="post">
+      <input type="file" name="file" accept="image/*"><br />
+      <input class="btn" type="submit" value="上传" data-mdr>
+    </form>
+    <div class="alert"><p><strong>注意事项：</strong></p>
+      <p>1. 无法保证您上传图片的保密性，请勿上传重要图片！</p>
+      <p>2. 图床基于百度图片上传Api开发，不支持Https。</p>
+      <p class="hr"></p>
+      <p><strong>使用方法：</strong></p>
+      <p>1. 选择图片，点击上传。</p>
+      <p>2. 等待返回数据，找出图片链接并去掉“ \ ”符号即可。</p>
+      <img style="width: 100%;" src="http://imgsrc.baidu.com/super/pic/item/b3b7d0a20cf431ad52b8b48c5c36acaf2edd9819.jpg">
+    </div>
+    <blockquote>
+      Powered By @Offline
+   </blockquote>
+</div>
+</div>
+
+  </main>
+</body>
+<script src="https://apps.bdimg.com/libs/jquery/2.1.4/jquery.min.js"></script>
+<script>
+  window.onload = function () {
+    setTimeout(
+      function () {
+        $("#load-bar").attr("style", "opacity:0;");
+      }, 3000);
+  };
+</script>
+</html>

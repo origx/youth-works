@@ -1,0 +1,347 @@
+@import url(https://fonts.googleapis.com/css?family=Roboto:300,400,500,700);html{font-family:sans-serif;-ms-text-size-adjust:100%;-webkit-text-size-adjust:100%}
+
+  .material-load-bar {
+    width             : 100%;
+    height            : 3px;
+    background-color  : #fdba2c;
+    z-index           : 11;
+    position          : fixed;
+    top               : 0;
+    opacity           : 1;
+    transition        : 0.5s;
+    -moz-transition   : 0.5s;
+    -webkit-transition: 0.5s;
+    -o-transition     : 0.5s;
+    animation         : in 0.5s;
+  }
+
+  @keyframes in {
+    0% {
+      opacity: 0;
+    }
+
+    100% {
+      opacity: 1;
+    }
+  }
+
+  .material-bar {
+    display : inline;
+    position: absolute;
+    width   : 0;
+    height  : 100%;
+    left    : 50%;
+  }
+
+  .material-bar:nth-child(1) {
+    background-color : #da4733;
+    -webkit-animation: loading 3s linear 0s infinite;
+    animation        : loading 3s linear 0s infinite;
+  }
+
+  .material-bar:nth-child(2) {
+    background-color : #3b78e7;
+    -webkit-animation: loading 3s linear 1s infinite;
+    animation        : loading 3s linear 1s infinite;
+  }
+
+  .material-bar:nth-child(3) {
+    background-color : #fdba2c;
+    -webkit-animation: loading 3s linear 2s infinite;
+    animation        : loading 3s linear 2s infinite;
+  }
+
+  @-webkit-keyframes loading {
+    from {
+      left   : 50%;
+      width  : 0;
+      z-index: 100;
+    }
+
+    34% {
+      left   : 0;
+      width  : 100%;
+      z-index: 10;
+    }
+
+    to {
+      left : 0;
+      width: 100%;
+    }
+  }
+
+  @keyframes loading {
+    from {
+      left   : 50%;
+      width  : 0;
+      z-index: 100;
+    }
+
+    34% {
+      left   : 0;
+      width  : 100%;
+      z-index: 10;
+    }
+
+    to {
+      left : 0;
+      width: 100%;
+    }
+  }
+
+  .navbar {
+    width       : 100%;
+    height      : 65px;
+    background  : #26a69a;
+    color       : #fff;
+    padding-left: 25px;
+    padding-top : 17px;
+    font-size   : 17px;
+box-shadow: 0 1px 4px rgb(0 0 0 / 30%);
+    position    : fixed;
+    top         : 0;
+    z-index     : 9;
+  }
+
+  .navbar a {
+    float: left;
+    color: #fff;
+  }
+
+  * {
+    padding        : 0;
+    margin         : 0;
+    box-sizing     : border-box;
+    line-height    : 25px;
+    text-decoration: none;
+    border         : none;
+    outline        : none;
+    box-shadow     : none;
+    transition     : 0.2s;
+
+    -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    color: #ffffff;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #cccccc;
+  }
+
+  body {
+    background: #eee;
+  }
+
+
+  a {
+    color: #4183bc;
+  }
+
+  blockquote {
+    margin-top      : 10px;
+    margin-bottom   : 10px;
+    padding         : 10px 15px;
+    border-radius   : 3px;
+    border-left     : 3px solid #ccc;
+    background-color: #f1f1f1
+  }
+
+  del {
+    text-decoration: line-through;
+  }
+
+  kbd {
+    margin-top   : 10px;
+    margin-bottom: 10px;
+    border-radius: 4px;
+    background   : #333;
+    color        : #fff;
+    font-size    : 13px;
+    padding      : 5px 5px
+  }
+
+  .badge {
+    color        : #fff;
+    padding      : 4px 7px 4px 7px;
+    border-radius: 5px;
+    font-size    : 13px;
+  }
+
+  .badge-green {
+    background: #4caf50;
+  }
+
+  .main {
+    margin-top: 90px;
+  }
+
+  .user-icon {
+    border-radius: 50%;
+    width        : 35px;
+    height       : 35px;
+    float        : left;
+  }
+
+  .user-name {
+    text-align  : left;
+    line-height : 35px;
+    padding-left: 45px;
+  }
+
+  .text {
+    margin-top: 10px;
+    font-size : 17px;
+  }
+
+  .text img {
+    border-radius: 5px;
+    width        : 100%;
+    margin-top   : 10px;
+  }
+
+  .box {
+    width        : 95%;
+    height       : auto;
+    margin       : 0 auto;
+    margin-top   : 10px;
+    background   : #fff;
+    border       : 1px solid #ddd;
+    border-radius: 4px;
+    padding-top  : 15px;
+    z-index      : 0;
+  }
+
+  .box-inside {
+    padding: 0px 20px 15px 20px;
+  }
+
+  .top-menu {
+    padding   : 5px 15px 5px 15px;
+    color     : #777;
+    font-size : 13px;
+    background: #f5f5f5;
+    border    : 1px solid #e5e5e5;
+  }
+
+  .top-menu span {
+    color        : #d9d9d9;
+    padding-left : 5px;
+    padding-right: 5px;
+  }
+
+  .title-box {
+    background: #f8f8f8;
+    border    : 1px solid #e5e5e5;
+    font-size : 18px;
+  }
+
+  .title {
+    font-size: 18px;
+  }
+
+  .text-bottom {
+    font-size : 12px;
+    text-align: right;
+  }
+
+  .main-text-bottom {
+    font-size: 12px;
+  }
+
+  .article-title {
+    padding-bottom: 5px;
+  }
+
+  .text-after-box {
+    padding-left: 32px;
+    padding-top : 10px;
+    width       : 95%;
+  }
+
+  .no-more {
+    text-align: center;
+    color     : #888;
+  }
+
+  .hr {
+    width        : 100%;
+    height       : 1px;
+    border-top   : 1px solid #ddd;
+    margin-top   : 5px;
+    margin-bottom: 10px;
+  }
+
+  .footer {
+    color    : #aaa;
+    font-size: 14px;
+
+  }
+
+  .alert {
+    padding      : 15px;
+    margin-bottom: 20px;
+    border       : 1px solid transparent;
+    border-radius: 4px;
+  }
+
+  .danger-alert {
+    background-color: #f2dede;
+    border-color    : #ebccd1;
+    color           : #a94442;
+  }
+
+  .primary-alert {
+    background-color: #cfe2ff;
+    border-color    : #b6d4fe;
+    color           : #084298;
+  }
+
+
+  @media (min-width: 1200px) {
+    .box {
+      width: 850px;
+    }
+
+    .top-menu {
+      padding: 10px 15px;
+    }
+
+  }
+
+  @media (min-width: 995px) and (max-width: 1199px) {
+    .box {
+      width: 780px;
+    }
+
+    .top-menu {
+      padding: 10px 15px;
+    }
+  }
+
+  @media (min-width: 719px) and (max-width: 995px) {
+    .box {
+      width: 680px;
+    }
+
+    .top-menu {
+      padding: 10px 15px;
+    }
+  }
+
+  @media (min-width: 600px) and (max-width: 719px) {
+    .box {
+      width: 570px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .box {
+      width: 95%;
+    }
+  }

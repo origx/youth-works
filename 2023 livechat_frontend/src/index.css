@@ -1,0 +1,10 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.font.im/css?family=Raleway:500,800');
+@import url('https://fonts.googleapis.com/css?family=Noto+Sans+SC:400,700,900');
+
+body{
+    font-family: 'Raleway', 'Noto Sans SC', sans-serif;
+}
